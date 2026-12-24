@@ -1,0 +1,10 @@
+/* Everything here goes on air. Only solid colors: a see-through edge or shadow would let the green shine through. */
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: #00ff00; }
+html, body { height: 100%; overflow: hidden; cursor: none; }
+#area { position: fixed; display: flex; flex-direction: column; }
+#block { max-width: 100%; -webkit-font-smoothing: antialiased; }
+#text, #footer { white-space: pre-wrap; paint-order: stroke fill; }
+#footer { margin-top: .4em; }
+#footer:empty { display: none; }

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyer control</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/keyer/static/control.css">
+</head>
+<body>
+<div id="status" role="status" hidden></div>
+<div class="columns">
+  <section id="screen">
+    <h1>Keyer output</h1>
+    <div id="preview"><iframe src="/keyer/output?preview" title="Preview of the keyer output" tabindex="-1"></iframe><div id="frame"></div></div>
+    <p id="note"></p>
+    <button id="visible"></button>
+    <label class="check"><input type="checkbox" data-look="follow_blank"> Hide the text while OpenLP's audience screen is blank</label>
+    <p>Show this address full screen on the video output that goes to the ATEM:<br><a id="address" target="_blank" href="/keyer/output"></a></p>
+  </section>
+
+  <section>
+    <h2>Position</h2>
+    <div class="row">
+      <button data-area="lower">Lower third</button>
+      <button data-area="upper">Top</button>
+      <button data-area="full">Full picture</button>
+    </div>
+    <div class="fields">
+      <label>Across <select data-look="align"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+      <label>Up and down <select data-look="valign"><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></label>
+    </div>
+    <p class="hint">Space to each edge of the picture. The dashed frame in the preview is the area for the text.</p>
+    <label class="slider">Left <input type="range" min="0" max="90" data-look="left"><output></output></label>
+    <label class="slider">Right <input type="range" min="0" max="90" data-look="right"><output></output></label>
+    <label class="slider">Top <input type="range" min="0" max="90" data-look="top"><output></output></label>
+    <label class="slider">Bottom <input type="range" min="0" max="90" data-look="bottom"><output></output></label>
+
+    <h2>Text</h2>
+    <label class="slider">Size <input type="range" min="16" max="240" data-look="size" data-unit=" px"><output></output></label>
+    <p class="hint">Text that does not fit its area gets smaller by itself.</p>
+    <label class="slider">Line spacing <input type="range" min="80" max="200" step="5" data-look="line_height"><output></output></label>
+    <div class="fields">
+      <label>Font <select id="font" data-look="font"><option value="">System font</option></select></label>
+      <label>Color <input type="color" data-look="color"></label>
+      <label class="check"><input type="checkbox" data-look="bold"> Bold</label>
+    </div>
+
+    <h2>Outline and box</h2>
+    <label class="slider">Outline <input type="range" min="0" max="20" data-look="outline" data-unit=" px"><output></output></label>
+    <div class="fields">
+      <label>Outline color <input type="color" data-look="outline_color"></label>
+      <label class="check"><input type="checkbox" data-look="box"> Solid box behind the text</label>
+      <label>Box color <input type="color" data-look="box_color"></label>
+    </div>
+
+    <h2>Title and copyright</h2>
+    <div class="fields">
+      <label>Show <select data-look="footer"><option value="off">Never</option><option value="first">On the first slide</option><option value="always">On every slide</option></select></label>
+    </div>
+    <label class="slider">Size <input type="range" min="12" max="80" data-look="footer_size" data-unit=" px"><output></output></label>
+
+    <h2>Background</h2>
+    <div class="row">
+      <button data-background="#00ff00">Green</button>
+      <button data-background="#0000ff">Blue</button>
+      <button data-background="#000000">Black</button>
+      <label>Other <input type="color" data-look="background"></label>
+    </div>
+    <p id="clash" hidden></p>
+
+    <h2>Start over</h2>
+    <button id="reset">Reset all settings</button>
+  </section>
+</div>
+
+<dialog id="login">
+  <form method="dialog">
+    <h2>OpenLP login</h2>
+    <p>OpenLP is set to ask for a login before anyone can control it.</p>
+    <label>User <input id="user" autocomplete="username"></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password"></label>
+    <p id="login-error" hidden>That login did not work.</p>
+    <button class="primary">Log in</button>
+  </form>
+</dialog>
+
+<script src="/keyer/static/common.js"></script>
+<script src="/keyer/static/control.js"></script>
+</body>
+</html>
