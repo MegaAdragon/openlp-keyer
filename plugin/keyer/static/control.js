@@ -2,6 +2,7 @@
 
 const $ = (id) => document.getElementById(id);
 const AREAS = {
+  corner: {align: 'left', valign: 'top', left: 1.3, right: 0.2, top: 2.2, bottom: 2.2},
   lower: {valign: 'bottom', left: 8, right: 8, top: 60, bottom: 6},
   upper: {valign: 'top', left: 8, right: 8, top: 6, bottom: 60},
   full: {valign: 'middle', left: 8, right: 8, top: 8, bottom: 8}

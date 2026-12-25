@@ -46,7 +46,7 @@ function draw() {
   $('text').textContent = text;
   $('footer').textContent = footer;
   block.style.textAlign = look.align;
-  block.style.fontFamily = (look.font ? `"${look.font}", ` : '') + '-apple-system, "Helvetica Neue", Arial, sans-serif';
+  block.style.fontFamily = (look.font ? `"${look.font}", ` : '') + 'sans-serif';
   block.style.fontWeight = look.bold ? 700 : 400;
   block.style.lineHeight = look.line_height / 100;
   block.style.color = look.color;
