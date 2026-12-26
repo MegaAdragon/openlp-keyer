@@ -10,11 +10,16 @@ const AREAS = {
 const OPPOSITE = {left: 'right', right: 'left', top: 'bottom', bottom: 'top'};
 const LARGEST_SUM = 90;  // two opposite edges must leave 10 percent for the text
 
+document.documentElement.lang = LANGUAGE;
+document.querySelectorAll('[data-text]').forEach((element) => { element.textContent = TEXT[element.dataset.text]; });
+document.querySelectorAll('[data-title]').forEach((element) => { element.title = TEXT[element.dataset.title]; });
+
 let look = null;
 let live = null;
 let token = sessionStorage.getItem('openlp-token') || '';
 let waiting = {};      // changes that are not sent yet
 let sending = false;
+let offline = false;
 
 /* ---------- Sending ---------- */
 
@@ -76,7 +81,7 @@ async function change(changes) {
     problem('');
   } catch (error) {
     waiting = {};
-    problem(`That did not work: ${error.message}`);
+    problem(TEXT.failed.replace('{error}', error.message));
   }
   sending = false;
 }
@@ -89,7 +94,7 @@ function show() {
     if (input.type === 'checkbox') input.checked = value;
     else if (input.value !== String(value)) input.value = value;
     const output = input.parentElement.querySelector('output');
-    if (output) output.textContent = value + (input.dataset.unit || ' %');
+    if (output) output.textContent = value.toLocaleString(LANGUAGE) + (input.dataset.unit || ' %');
   });
   // Keep a font that this computer does not have, instead of showing an empty choice.
   if ($('font').selectedIndex < 0) {
@@ -103,20 +108,20 @@ function show() {
   document.querySelectorAll('[data-background]').forEach((button) => {
     button.classList.toggle('active', button.dataset.background === look.background);
   });
-  $('visible').textContent = look.visible ? 'Text is on. Hide it' : 'Text is hidden. Show it';
+  $('visible').textContent = look.visible ? TEXT.text_on : TEXT.text_hidden;
   $('visible').classList.toggle('active', !look.visible);
   for (const side of Object.keys(OPPOSITE)) $('frame').style[side] = look[side] + '%';
 
-  let note = 'This is on the output now.';
-  if (!look.visible) note = 'Nothing on the output: the text is hidden here.';
-  else if (look.follow_blank && live.blank) note = 'Nothing on the output: the audience screen is blank in OpenLP.';
-  else if (!live.text.trim()) note = 'Sample text, only in this preview. Nothing with text is live in OpenLP.';
+  let note = TEXT.note_live;
+  if (!look.visible) note = TEXT.note_hidden;
+  else if (look.follow_blank && live.blank) note = TEXT.note_blank;
+  else if (!live.text.trim()) note = TEXT.note_sample;
   $('note').textContent = note;
 
-  const clashes = [['color', 'text'], look.outline && ['outline_color', 'outline'], look.box && ['box_color', 'box']]
+  const clashes = [['color', TEXT.text], look.outline && ['outline_color', TEXT.outline], look.box && ['box_color', TEXT.clash_box]]
     .filter((pair) => pair && near(look[pair[0]], look.background)).map((pair) => pair[1]);
   $('clash').hidden = !clashes.length;
-  $('clash').textContent = `The mixer will probably cut out the ${clashes.join(' and the ')}, because the color is close to the background.`;
+  $('clash').textContent = TEXT.clash.replace('{parts}', clashes.join(', '));
 }
 
 function near(one, other) {
@@ -133,8 +138,9 @@ KeyerLink.watch(
     show();
   },
   (online) => {
-    if (!online) problem('No connection to OpenLP');
-    else if ($('status').textContent.startsWith('No connection')) problem('');
+    if (!online) problem(TEXT.offline);
+    else if (offline) problem('');
+    offline = !online;
   }
 );
 
@@ -160,12 +166,12 @@ document.querySelectorAll('[data-background]').forEach((button) => {
 });
 $('visible').onclick = () => look && change({visible: !look.visible});
 $('reset').onclick = async () => {
-  if (!look || !confirm('Reset all settings of the keyer output?')) return;
+  if (!look || !confirm(TEXT.reset_question)) return;
   try {
     look = (await post('reset', {})).look;
     show();
   } catch (error) {
-    problem(`That did not work: ${error.message}`);
+    problem(TEXT.failed.replace('{error}', error.message));
   }
 };
 

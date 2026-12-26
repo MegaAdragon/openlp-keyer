@@ -10,13 +10,14 @@ import logging
 import socket
 from pathlib import Path
 
-from flask import Blueprint, jsonify, request, send_from_directory
+from flask import Blueprint, Response, jsonify, request, send_from_directory
 from PyQt5 import QtCore, QtGui
 
 from openlp.core.api import app
 from openlp.core.api.lib import login_required
 from openlp.core.api.websockets import WebSocketMessage, websocket_send_message
 from openlp.core.common.enum import PluginStatus
+from openlp.core.common.i18n import LanguageManager
 from openlp.core.common.registry import Registry
 from openlp.core.common.settings import Settings
 from openlp.core.lib.plugin import Plugin, StringContent
@@ -25,12 +26,14 @@ from openlp.core.state import State
 from openlp.core.ui.icons import UiIcons
 
 from .look import Look
+from .text import Text
 
 log = logging.getLogger(__name__)
 
 STATIC_PATH = Path(__file__).resolve().parent / 'static'
 
 look = Look(save=lambda values: Registry().get('settings').setValue('keyer/look', values))
+text = Text()
 fonts = []
 keyer_views = Blueprint('keyer', __name__)
 
@@ -69,6 +72,11 @@ def control_page():
 @keyer_views.route('/keyer/output')
 def output_page():
     return send_from_directory(str(STATIC_PATH), 'output.html', max_age=0)
+
+
+@keyer_views.route('/keyer/text.js')
+def text_script():
+    return Response(text.script(), mimetype='text/javascript', headers={'Cache-Control': 'no-store'})
 
 
 @keyer_views.route('/keyer/static/<file>')
@@ -118,6 +126,8 @@ class KeyerPlugin(Plugin):
     Adds the pages above and a menu entry that opens the control page.
     """
     def __init__(self):
+        # Before the parent, which already asks for the name of the add-on
+        text.load(LanguageManager.get_language())
         super().__init__('keyer', version='0.1')
         self.weight = -10
         self.icon = UiIcons().desktop
@@ -129,8 +139,8 @@ class KeyerPlugin(Plugin):
         State().update_pre_conditions('keyer', self.check_pre_conditions())
 
     def add_tools_menu_item(self, tools_menu):
-        self.open_action = create_action(tools_menu, 'keyerOpen', text='Keyer Output', visible=self.is_active(),
-                                         statustip='Set up the text for the video mixer.',
+        self.open_action = create_action(tools_menu, 'keyerOpen', text=text['menu'], visible=self.is_active(),
+                                         statustip=text['menu_hint'],
                                          triggers=self.on_open_triggered)
         tools_menu.addAction(self.open_action)
 
@@ -147,9 +157,9 @@ class KeyerPlugin(Plugin):
         QtGui.QDesktopServices.openUrl(QtCore.QUrl('http://localhost:{port}/keyer/'.format(port=port)))
 
     def set_plugin_text_strings(self):
-        self.text_strings[StringContent.Name] = {'singular': 'Keyer Output', 'plural': 'Keyer Output'}
-        self.text_strings[StringContent.VisibleName] = {'title': 'Keyer Output'}
+        self.text_strings[StringContent.Name] = {'singular': text['menu'], 'plural': text['menu']}
+        self.text_strings[StringContent.VisibleName] = {'title': text['menu']}
 
     @staticmethod
     def about():
-        return '<strong>Keyer Output</strong><br />Shows the current text on green for a video mixer.'
+        return '<strong>{menu}</strong><br />{about}'.format(menu=text['menu'], about=text['about'])

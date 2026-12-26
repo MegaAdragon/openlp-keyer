@@ -3,8 +3,8 @@
 const $ = (id) => document.getElementById(id);
 // The control page opens this page with ?preview, which shows sample text while nothing is live.
 const preview = new URLSearchParams(location.search).has('preview');
-const SAMPLE = 'This is sample text\nto set up size and position';
-const SAMPLE_FOOTER = 'Song title\nAuthor and copyright';
+
+document.title = TEXT.output;
 
 let state = null;
 let drawn = '';
@@ -20,7 +20,7 @@ function content() {
   let {text, footer, first} = live;
   text = text.trim();
   footer = footerText(footer);
-  if (preview && !text) [text, footer, first] = [SAMPLE, SAMPLE_FOOTER, true];
+  if (preview && !text) [text, footer, first] = [TEXT.sample, TEXT.sample_footer, true];
   const hidden = !look.visible || (look.follow_blank && live.blank) || !text;
   if (look.footer === 'off' || (look.footer === 'first' && !first)) footer = '';
   return {text, footer, hidden};
