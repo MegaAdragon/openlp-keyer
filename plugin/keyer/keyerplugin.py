@@ -35,6 +35,8 @@ STATIC_PATH = Path(__file__).resolve().parent / 'static'
 look = Look(save=lambda values: Registry().get('settings').setValue('keyer/look', values))
 text = Text()
 fonts = []
+NO_TEXT = {'text': '', 'footer': '', 'first': True}
+live_text = dict(NO_TEXT)  # only KeyerPlugin.take_live_text changes this
 keyer_views = Blueprint('keyer', __name__)
 
 
@@ -44,18 +46,9 @@ def _live():
     """
     controller = Registry().get('live_controller')
     item = controller.service_item
-    row = controller.selected_row or 0
-    live = {
-        'text': '', 'footer': '', 'first': row == 0,
-        'blank': any(button.isChecked() for button in
-                     (controller.blank_screen, controller.theme_screen, controller.desktop_screen))
-    }
-    if item and item.is_text():
-        slides = item.display_slides
-        if row < len(slides):
-            live['text'] = slides[row]['text']
-            live['footer'] = item.rendered_slides[row]['footer'] or ''
-    return live
+    blank = any(button.isChecked() for button in
+                (controller.blank_screen, controller.theme_screen, controller.desktop_screen))
+    return {**(live_text if item and item.is_text() else NO_TEXT), 'blank': blank}
 
 
 def _publish(values):
@@ -147,10 +140,27 @@ class KeyerPlugin(Plugin):
     def initialise(self):
         super().initialise()
         self.open_action.setVisible(True)
+        self.live_controller.slidecontroller_changed.connect(self.take_live_text)
+        self.take_live_text()
 
     def finalise(self):
+        self.live_controller.slidecontroller_changed.disconnect(self.take_live_text)
+        live_text.update(NO_TEXT)
         self.open_action.setVisible(False)
         super().finalise()
+
+    def take_live_text(self):
+        """
+        Copy the live slide for the web server. Its threads must not read the slides themselves: that can make OpenLP
+        render them outside the main thread, and the selected row is 0 for a moment during every change.
+        """
+        item = self.live_controller.service_item
+        row = self.live_controller.selected_row or 0
+        new = dict(NO_TEXT)
+        if item and item.is_text() and row < len(item.display_slides):
+            new = {'text': item.display_slides[row]['text'], 'footer': item.rendered_slides[row]['footer'] or '',
+                   'first': row == 0}
+        live_text.update(new)
 
     def on_open_triggered(self):
         port = Registry().get('settings').value('api/port')

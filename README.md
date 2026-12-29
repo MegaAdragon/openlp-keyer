@@ -22,6 +22,7 @@ camera picture. Size, position and look can be changed live.
 
 1. In OpenLP, open **Tools > Keyer Output**. This control page sets the look and shows the address of the green page.
 2. Open that address (`http://<openlp-address>:4316/keyer/output`) full screen on the video output to the mixer.
+   Turn off sleep and the screen saver on that computer. A font you choose must be installed there too.
 3. On the mixer, set up a chroma key with that input.
 
 Songs, Bible verses and custom slides appear by themselves. For images, presentations and videos the page stays green.

@@ -20,6 +20,7 @@ let token = sessionStorage.getItem('openlp-token') || '';
 let waiting = {};      // changes that are not sent yet
 let sending = false;
 let offline = false;
+let infoLoaded = false;
 
 /* ---------- Sending ---------- */
 
@@ -28,38 +29,41 @@ function problem(text) {
   $('status').hidden = !text;
 }
 
-function askLogin(failed) {
-  $('login-error').hidden = !failed;
+// Asks until the login works. Returns false if the operator closes the dialog with Escape.
+async function askLogin() {
   const dialog = $('login');
-  dialog.showModal();
-  return new Promise((resolve) => {
-    dialog.addEventListener('close', async () => {
-      const response = await fetch('/api/v2/core/login', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({username: $('user').value, password: $('password').value})
-      });
-      $('password').value = '';
-      if (response.ok) {
-        token = (await response.json()).token;
-        sessionStorage.setItem('openlp-token', token);
-      }
-      resolve(response.ok);
-    }, {once: true});
-  });
+  $('login-error').hidden = true;
+  for (;;) {
+    dialog.returnValue = '';
+    dialog.showModal();
+    await new Promise((resolve) => dialog.addEventListener('close', resolve, {once: true}));
+    const password = $('password').value;
+    $('password').value = '';
+    if (dialog.returnValue !== 'login') return false;
+    const response = await fetch('/api/v2/core/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username: $('user').value, password}),
+      signal: AbortSignal.timeout(5000)
+    });
+    if (response.ok) {
+      token = (await response.json()).token;
+      sessionStorage.setItem('openlp-token', token);
+      return true;
+    }
+    $('login-error').hidden = false;
+  }
 }
 
+// Returns null if the operator does not log in.
 async function post(path, body) {
   const response = await fetch('/keyer/api/' + path, {
     method: 'POST',
     headers: {'Content-Type': 'application/json', Authorization: token},
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(5000)
   });
-  if (response.status === 401) {
-    let failed = false;
-    while (!await askLogin(failed)) failed = true;
-    return post(path, body);
-  }
+  if (response.status === 401) return await askLogin() ? post(path, body) : null;
   const answer = await response.json();
   if (!response.ok) throw new Error(answer.error);
   return answer;
@@ -76,7 +80,7 @@ async function change(changes) {
     while (Object.keys(waiting).length) {
       const batch = waiting;
       waiting = {};
-      await post('look', batch);
+      if (!await post('look', batch)) waiting = {};  // the next poll brings back the old look
     }
     problem('');
   } catch (error) {
@@ -141,6 +145,7 @@ KeyerLink.watch(
     if (!online) problem(TEXT.offline);
     else if (offline) problem('');
     offline = !online;
+    if (online && !infoLoaded) loadInfo();
   }
 );
 
@@ -168,7 +173,8 @@ $('visible').onclick = () => look && change({visible: !look.visible});
 $('reset').onclick = async () => {
   if (!look || !confirm(TEXT.reset_question)) return;
   try {
-    look = (await post('reset', {})).look;
+    const answer = await post('reset', {});
+    if (answer) look = answer.look;
     show();
   } catch (error) {
     problem(TEXT.failed.replace('{error}', error.message));
@@ -180,12 +186,18 @@ new ResizeObserver(([entry]) => {
   document.querySelector('#preview iframe').style.transform = `scale(${entry.contentRect.width / 1920})`;
 }).observe($('preview'));
 
-(async () => {
-  const info = await (await fetch('/keyer/api/info')).json();
-  for (const name of info.fonts) $('font').add(new Option(name, name));
-  if (look) show();
-  // "localhost" only works on this computer, so show the address that other devices can use.
-  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const origin = local && info.address ? `http://${info.address}:${location.port}` : location.origin;
-  $('address').textContent = $('address').href = `${origin}/keyer/output`;
-})();
+async function loadInfo() {
+  infoLoaded = true;
+  try {
+    const info = await (await fetch('/keyer/api/info')).json();
+    $('font').length = 1;  // keep only the standard font
+    for (const name of info.fonts) $('font').add(new Option(name, name));
+    if (look) show();
+    // "localhost" only works on this computer, so show the address that other devices can use.
+    const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+    const origin = local && info.address ? `http://${info.address}:${location.port}` : location.origin;
+    $('address').textContent = $('address').href = `${origin}/keyer/output`;
+  } catch (error) {
+    infoLoaded = false;  // try again with the next poll
+  }
+}

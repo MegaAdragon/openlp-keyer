@@ -88,17 +88,14 @@ function fit(look) {
 /* ---------- Start ---------- */
 
 // Never show a warning here, because it would go on air. If OpenLP is gone for a while, remove the old text.
-let offlineSince = null;
+let lastOnline = Date.now();
 KeyerLink.watch(
   (next) => { state = next; draw(); },
   (online) => {
-    if (online) {
-      offlineSince = null;
-      return;
-    }
-    offlineSince = offlineSince || Date.now();
-    if (Date.now() - offlineSince > 8000) {
+    if (online) lastOnline = Date.now();
+    else if (Date.now() - lastOnline > 7500) {
       $('block').hidden = true;
+      state = null;  // so that a resize does not bring the old text back
       drawn = '';
     }
   }
@@ -106,4 +103,3 @@ KeyerLink.watch(
 addEventListener('resize', draw);
 // Fonts can arrive after the first drawing and change the width of the text.
 document.fonts.addEventListener('loadingdone', () => { drawn = ''; draw(); });
-if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
