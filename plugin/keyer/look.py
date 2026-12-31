@@ -13,13 +13,14 @@ FOOTER = ('off', 'first', 'always')
 MAX_FONT_NAME = 100
 
 # Sizes are in pixels on a 1920 x 1080 picture. The edges of the text area are in percent of the picture.
-# The default is centered text in the lower third, the same area as that button on the control page.
+# The default is 40pt text at 28 pixels from the top left.
+# The outline adds its own width to the edges, so they are a little smaller than that.
 DEFAULTS = {
     'visible': True,           # the operator's switch for all text
     'follow_blank': True,      # also hide the text while the audience screen is blank
     'background': '#008000',
     'font': '',                # empty means the browser's standard sans-serif font
-    'size': 64,
+    'size': 53.3,
     'bold': False,
     'line_height': 115,        # percent of the font size
     'color': '#ffffff',
@@ -27,12 +28,12 @@ DEFAULTS = {
     'outline_color': '#000000',
     'box': False,              # a solid box behind the text
     'box_color': '#000000',
-    'align': 'center',
-    'valign': 'bottom',
-    'left': 8,
-    'right': 8,
-    'top': 60,
-    'bottom': 6,
+    'align': 'left',
+    'valign': 'top',
+    'left': 1.3,
+    'right': 0.2,
+    'top': 2.2,
+    'bottom': 2.2,
     'footer': 'off',           # song title and copyright: off, on the first slide, always
     'footer_size': 28,
 }
