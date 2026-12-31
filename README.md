@@ -46,3 +46,7 @@ Songs, Bible verses and custom slides appear by themselves. For images, presenta
 
 The add-on follows OpenLP's language and comes in English and German. For another language, translate a copy of
 [en.json](plugin/keyer/i18n/en.json) in the downloaded folder and install the add-on again.
+
+## License
+
+Copyright 2026 Dominik Zipperle. Licensed under the [GNU General Public License](LICENSE), version 3 or later.

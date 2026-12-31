@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dominik Zipperle
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 The add-on's own text, one JSON file per language in the folder i18n. To add a language, copy en.json and translate it.
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dominik Zipperle
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 OpenLP add-on: the current text on a green background, as a key source for a video mixer such as a Blackmagic ATEM.
 

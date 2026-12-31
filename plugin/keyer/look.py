@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Dominik Zipperle
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 How the text on the keyer output looks. Every value has a range, so a bad request cannot break the picture.
 

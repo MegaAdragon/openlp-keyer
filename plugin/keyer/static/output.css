@@ -1,3 +1,6 @@
+/* SPDX-FileCopyrightText: 2026 Dominik Zipperle */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 /* Everything here goes on air. Only solid colors: a see-through edge or shadow would let the green shine through. */
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
