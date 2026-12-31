@@ -6,7 +6,7 @@
   "output": "Keyer-Ausgabe",
   "preview": "Vorschau der Keyer-Ausgabe",
   "follow_blank": "Text ausblenden, solange die Projektion in OpenLP ausgeblendet ist",
-  "address": "Diese Adresse im Vollbild auf dem Videoausgang zum ATEM anzeigen:",
+  "address": "Diese Adresse im Vollbild auf dem Videoausgang zum Videomischer anzeigen:",
   "position": "Position",
   "top_left": "Oben links",
   "lower_third": "Unteres Drittel",

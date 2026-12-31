@@ -6,7 +6,7 @@
   "output": "Keyer output",
   "preview": "Preview of the keyer output",
   "follow_blank": "Hide the text while OpenLP's audience screen is blank",
-  "address": "Show this address full screen on the video output that goes to the ATEM:",
+  "address": "Show this address full screen on the video output that goes to the mixer:",
   "position": "Position",
   "top_left": "Top left",
   "lower_third": "Lower third",
